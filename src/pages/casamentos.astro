@@ -70,10 +70,10 @@ const gastronomia = await comAmpliada([
 ]);
 const servicosFotos = await comAmpliada([
   { file: 'servicos-4.jpg', size: 'big',  alt: 'Pista de dança com teto de luzes, globos espelhados e piso iluminado' },
+  { file: 'servicos-2.jpg', size: 'tall', alt: 'Bar de destilados com torneiras de cobre' },
+  { file: 'servicos-3.jpg', size: 'tall', alt: 'Chope sendo servido no bar' },
   { file: 'servicos-5.jpg', size: 'wide', alt: 'Cabine de DJ com estrutura de luz' },
   { file: 'servicos-1.jpg', size: 'wide', alt: 'Mãos do DJ na mesa de som' },
-  { file: 'servicos-2.jpg', size: 'wide', alt: 'Bar de destilados com torneiras de cobre' },
-  { file: 'servicos-3.jpg', size: 'wide', alt: 'Chope sendo servido no bar' },
 ]);
 const galeria = await comAmpliada([
   { file: 'galeria-09.jpg', size: 'big',  alt: 'Noivos trocando votos diante de flores suspensas' },
@@ -290,7 +290,7 @@ const mosaicos = { cerimonia, festa, servicos: servicosFotos, galeria };
   <section
     class="parallax"
     role="img"
-    aria-label="Cerimônia preparada na varanda da Maison Joá, com tapete vermelho e arranjos de flores"
+    aria-label="Cerimônia montada na Maison Joá sob tecidos brancos, com tapete vermelho e arranjos de flores"
     style={`background-image:url('${parallax.src}')`}
   ></section>
 
@@ -300,7 +300,7 @@ const mosaicos = { cerimonia, festa, servicos: servicosFotos, galeria };
       <div class="section-head">
         <span class="eyebrow">Galeria</span>
         <h2>Imagine tudo isso fazendo parte da sua história</h2>
-        <p>Cada detalhe ajuda a contar uma história que merece ser lembrada</p>
+        <p>Cada detalhe ajuda a compor um momento que merece ser lembrado</p>
       </div>
       <div class="ambientes-slider">
         <div class="mosaico-ambientes">
