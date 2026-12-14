@@ -1,0 +1,412 @@
+---
+// LP de casamentos: mesma estrutura e estilo de eventos-corporativos, com a copy de casamento.
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import config from '../../config.json';
+import Img from '../components/ui/Img.astro';
+import LeadForm from '../components/forms/LeadForm.astro';
+import WhatsAppWidget from '../components/ui/WhatsAppWidget.astro';
+import '../styles/maison-joa-corporativo.css';
+
+
+// SEO: URL canônica e og:image dependem do domínio (site em astro.config.mjs / SITE_URL)
+const CANONICAL = Astro.site ? new URL('/casamentos', Astro.site).href : undefined;
+const OG_IMAGE = Astro.site ? new URL('/og-image.jpg', Astro.site).href : '/og-image.jpg';
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'EventVenue',
+  name: 'Maison Joá',
+  description: 'Espaço para casamentos no Joá, Rio de Janeiro, entre a Barra da Tijuca e a Zona Sul: cerimônia, festa, gastronomia e serviços completos.',
+  url: CANONICAL,
+  image: OG_IMAGE,
+  maximumAttendeeCapacity: 490,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Estrada do Joá, 3000',
+    addressLocality: 'Rio de Janeiro',
+    addressRegion: 'RJ',
+    postalCode: '22611-022',
+    addressCountry: 'BR',
+  },
+};
+
+// Faixa parallax: usada como background CSS, então gera a URL otimizada aqui
+import parallaxSrc from '../assets/images/maison-joa-casamentos/paralax-1.jpg';
+const parallax = await getImage({ src: parallaxSrc, format: 'webp', quality: 82 });
+
+const DIR = 'maison-joa-casamentos';
+const fotos = import.meta.glob<{ default: ImageMetadata }>(
+  '/src/assets/images/maison-joa-casamentos/*.jpg',
+  { eager: true }
+);
+// Versão ampliada (WebP 1920px) para a galeria em tela cheia
+const comAmpliada = (lista: { file: string; size?: string; alt: string }[]) =>
+  Promise.all(lista.map(async (a) => {
+    const mod = fotos[`/src/assets/images/${DIR}/${a.file}`];
+    const full = (await getImage({ src: mod.default, width: Math.min(1920, mod.default.width), format: 'webp' })).src;
+    return { ...a, src: `${DIR}/${a.file}`, full };
+  }));
+
+// Mosaicos — size: big (2x2) | tall (1x2) | wide (2x1) | '' (1x1). Cada conjunto fecha um grid de 4 colunas.
+const cerimonia = await comAmpliada([
+  { file: 'cerimonia-2.jpg', size: 'big',  alt: 'Corredor da cerimônia com arranjos altos de flores brancas e iluminação quente' },
+  { file: 'cerimonia-1.jpg', size: 'wide', alt: 'Noivos no altar diante dos convidados, com esferas de flores suspensas' },
+  { file: 'cerimonia-3.jpg', size: '',     alt: 'Noivos caminhando até o altar entre os convidados' },
+  { file: 'cerimonia-4.jpg', size: '',     alt: 'Cerimônia montada com cadeiras brancas e passarela central' },
+]);
+const festa = await comAmpliada([
+  { file: 'festa-2.jpg', size: 'big',  alt: 'Mesas redondas iluminadas com arranjos de flores no salão' },
+  { file: 'festa-4.jpg', size: '',     alt: 'Mesa de doces e bolo de casamento com flores' },
+  { file: 'festa-6.jpg', size: '',     alt: 'Lounge da festa com sofá, pufes e bar ao fundo' },
+  { file: 'festa-5.jpg', size: 'wide', alt: 'Salão da festa com mesas postas e arranjos amarelos' },
+  { file: 'festa-1.jpg', size: 'wide', alt: 'Salão com mesas iluminadas e flores brancas' },
+  { file: 'festa-3.jpg', size: 'wide', alt: 'Salão com mesas brancas e arranjos em tons de laranja' },
+]);
+const gastronomia = await comAmpliada([
+  { file: 'gastronomia-2.jpg', alt: 'Mesa de finger foods e sushis servida aos convidados' },
+  { file: 'gastronomia-3.jpg', alt: 'Canapés de legumes servidos em bandeja de vidro' },
+  { file: 'gastronomia-1.jpg', alt: 'Mesa de sobremesas com tortas, frutas e louças' },
+  { file: 'gastronomia-4.jpg', alt: 'Bandeja de vol-au-vents com recheios variados' },
+]);
+const servicosFotos = await comAmpliada([
+  { file: 'servicos-4.jpg', size: 'big',  alt: 'Pista de dança com teto de luzes, globos espelhados e piso iluminado' },
+  { file: 'servicos-5.jpg', size: 'wide', alt: 'Cabine de DJ com estrutura de luz' },
+  { file: 'servicos-1.jpg', size: 'wide', alt: 'Mãos do DJ na mesa de som' },
+  { file: 'servicos-2.jpg', size: 'wide', alt: 'Bar de destilados com torneiras de cobre' },
+  { file: 'servicos-3.jpg', size: 'wide', alt: 'Chope sendo servido no bar' },
+]);
+const galeria = await comAmpliada([
+  { file: 'galeria-09.jpg', size: 'big',  alt: 'Noivos trocando votos diante de flores suspensas' },
+  { file: 'galeria-05.jpg', size: '',     alt: 'Bolo de casamento com noivinhos e mesa de doces' },
+  { file: 'galeria-02.jpg', size: '',     alt: 'Mesa de madeira decorada com flores e luzes' },
+  { file: 'galeria-10.jpg', size: 'wide', alt: 'Convidados acompanhando a cerimônia na varanda' },
+  { file: 'galeria-06.jpg', size: 'wide', alt: 'Mesa do bolo em frente a nichos decorados' },
+  { file: 'galeria-03.jpg', size: 'wide', alt: 'Salão com mesas redondas e arranjos de flores' },
+  { file: 'galeria-01.jpg', size: '',     alt: 'Cerimônia com tapete vermelho e arranjos de rosas' },
+  { file: 'galeria-07.jpg', size: '',     alt: 'Mesa do bolo com rosas vermelhas' },
+  { file: 'galeria-04.jpg', size: '',     alt: 'Salão com lounge branco e iluminação colorida' },
+  { file: 'galeria-08.jpg', size: '',     alt: 'Lounge com almofadas azuis e iluminação lilás' },
+]);
+
+const servicos = [
+  { nome: 'Decoração',                 icone: 'M12 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 8c0-6 7-5 4 0M16 11c6 0 5 7 0 4M12 14c0 6-7 5-4 0M8 11c-6 0-5-7 0-4' },
+  { nome: 'Música e DJ',               icone: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
+  { nome: 'Som, iluminação e LED',     icone: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z' },
+  { nome: 'Bar de drinks',             icone: 'M4 4h16l-8 9-8-9ZM12 13v7M8 20h8' },
+  { nome: 'Equipamentos e mobiliário', icone: 'M6 3v10h12V3M6 13v8M18 13v8M6 17h12' },
+  { nome: 'Equipe operacional',        icone: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11.5a2.5 2.5 0 1 0 0-5M16.5 14.2c2.6.4 4.5 2.8 4.5 5.8' },
+];
+
+const leadFields: any[] = [
+  { name: 'Nome',              type: 'text',     placeholder: 'Nome',                 required: true, full: true, autocomplete: 'name' },
+  { name: 'Telefone',          type: 'tel',      placeholder: 'Telefone',             required: true, mask: 'phone' },
+  { name: 'E-mail',            type: 'email',    placeholder: 'E-mail',               required: true },
+  { name: 'Data do evento',    type: 'date',     placeholder: 'Data do casamento',    required: true },
+  { name: 'Número de pessoas', type: 'number',   placeholder: 'Número de convidados', required: true, min: '1' },
+  { name: 'Mensagem',          type: 'textarea', placeholder: 'Detalhes adicionais',  required: false, full: true },
+  { name: 'Tipo de evento',    type: 'hidden',   value: 'Casamento' },
+];
+
+const mosaicos = { cerimonia, festa, servicos: servicosFotos, galeria };
+---
+
+<Base
+  title="Maison Joá · Casamentos no Joá, Rio de Janeiro"
+  description="Um espaço no Joá, entre a Barra da Tijuca e a Zona Sul, para celebrar seu casamento: cerimônia, festa, gastronomia e todos os detalhes. Até 490 convidados."
+  ogImage={OG_IMAGE}
+  canonical={CANONICAL}
+  jsonLd={JSON_LD}
+>
+<Fragment slot="head">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&display=swap" />
+</Fragment>
+
+<a href="#sobre" class="skip-link">Ir direto ao conteúdo</a>
+
+<main class="casamentos">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="bg">
+      <Img src="maison-joa-casamentos/hero-1.jpg" alt="Cerimônia montada na varanda da Maison Joá, com cadeiras brancas, passarela e arranjos de flores" width={1920} quality={82} priority />
+    </div>
+    <div class="container">
+      <div class="hero-copy">
+        <Img src="maison-joa-corporativo/marca/logo-maison-joa-creme.png" alt="Maison Joá" class="hero-logo" width={480} priority />
+        <h1>Um casamento para<br class="br-d"> guardar na memória</h1>
+        <p class="lead">Conheça um espaço no Joá para celebrar seu grande dia</p>
+        <a class="btn btn-solid" href="#contato">Agendar uma visita</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="sobre">
+    <div class="container">
+      <div class="two-col">
+        <div class="col-text">
+          <span class="eyebrow">Maison Joá</span>
+          <h2>O cenário perfeito para<br class="br-d"> escrever sua história</h2>
+          <div class="divider"></div>
+          <p>Entre a Barra da Tijuca e a Zona Sul, a Maison Joá reúne natureza, elegância e ambientes versáteis para celebrar o amor.</p>
+          <p>Com capacidade para até 490 convidados, oferece o cenário e os cuidados necessários para receber cada detalhe dessa ocasião.</p>
+        </div>
+        <div class="col-media">
+          <Img src="maison-joa-casamentos/sobre-1.jpg" alt="Escadaria de entrada da Maison Joá entre palmeiras, com o sol sobre a casa" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERIMÔNIA -->
+  <section class="alt" id="cerimonia">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Cerimônia</span>
+        <h2>O começo de uma vida a dois merece ser celebrado com emoção</h2>
+        <p>Um espaço cercado pelo verde, para tornar a troca de votos ainda mais especial</p>
+      </div>
+      <div class="ambientes-slider">
+        <div class="mosaico-ambientes">
+          {mosaicos.cerimonia.map((a, i) => (
+            <button type="button" class={a.size || undefined} data-gallery="cerimonia" data-index={i} data-full={a.full} aria-label={`Ampliar foto: ${a.alt}`}>
+              <Img src={a.src} alt={a.alt} width={a.size === 'big' ? 1200 : 800} />
+            </button>
+          ))}
+        </div>
+        <button type="button" class="seta prev" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+        <button type="button" class="seta next" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+        <div class="slider-dots">
+          {mosaicos.cerimonia.map((_, i) => <button type="button" aria-label={`Ir para a foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FESTA -->
+  <section id="festa">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Festa</span>
+        <h2>Depois do “sim”,<br class="br-d"> é hora de celebrar</h2>
+        <p>Conte com uma estrutura completa para uma noite inesquecível.</p>
+      </div>
+      <div class="ambientes-slider">
+        <div class="mosaico-ambientes">
+          {mosaicos.festa.map((a, i) => (
+            <button type="button" class={a.size || undefined} data-gallery="festa" data-index={i} data-full={a.full} aria-label={`Ampliar foto: ${a.alt}`}>
+              <Img src={a.src} alt={a.alt} width={a.size === 'big' ? 1200 : 800} />
+            </button>
+          ))}
+        </div>
+        <button type="button" class="seta prev" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+        <button type="button" class="seta next" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+        <div class="slider-dots">
+          {mosaicos.festa.map((_, i) => <button type="button" aria-label={`Ir para a foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+      </div>
+      <div class="secao-cta"><a class="btn btn-solid" href="#contato">Agendar uma visita</a></div>
+    </div>
+  </section>
+
+  <!-- DEPOIMENTO -->
+  <section id="depoimento">
+    <div class="container">
+      <figure class="depoimento">
+        <blockquote>
+          <p>“Simplesmente sem palavras! O casamento foi incrível. A decoração foi mais do que esperamos. O buffet, nem se fala... todos amaram! Não temos palavras para descrever o quanto estamos felizes e satisfeitos!”</p>
+        </blockquote>
+        <figcaption class="eyebrow">Daniel e Patrícia</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- GASTRONOMIA -->
+  <section id="gastronomia">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Gastronomia</span>
+        <h2>Alta gastronomia exclusiva</h2>
+        <p>Cozinha e bar preparados para surpreender ainda mais seus convidados</p>
+      </div>
+    </div>
+    <div class="marquee" data-marquee data-duracao="46">
+      <div class="carrossel-gastronomia" aria-label="Galeria de gastronomia">
+        <div class="carrossel-track">
+          {/* loop infinito: duas metades idênticas, cada uma com a lista 2x (mais larga que a tela) */}
+          {[0, 1].map((metade) => [...gastronomia, ...gastronomia].map((g, i) => {
+            const original = metade === 0 && i < gastronomia.length;
+            return (
+              <figure aria-hidden={original ? undefined : 'true'}>
+                <button type="button" tabindex={original ? undefined : -1} data-gallery="gastronomia" data-index={i % gastronomia.length} data-full={g.full} aria-label={original ? `Ampliar foto: ${g.alt}` : undefined}>
+                  <Img src={g.src} alt={original ? g.alt : ''} width={720} />
+                </button>
+              </figure>
+            );
+          }))}
+        </div>
+      </div>
+      <button type="button" class="seta prev" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+      <button type="button" class="seta next" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+    </div>
+  </section>
+
+  <!-- SERVIÇOS -->
+  <section class="alt" id="servicos">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Serviços</span>
+        <h2>Todos os detalhes<br class="br-d"> cuidados com carinho</h2>
+        <p>Da decoração à música, cuidamos de tudo para você aproveitar cada segundo</p>
+      </div>
+      <ul class="servicos-lista">
+        {servicos.map((s) => (
+          <li>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d={s.icone} /></svg>
+            <span>{s.nome}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="ambientes-slider">
+        <div class="mosaico-ambientes">
+          {mosaicos.servicos.map((a, i) => (
+            <button type="button" class={a.size || undefined} data-gallery="servicos" data-index={i} data-full={a.full} aria-label={`Ampliar foto: ${a.alt}`}>
+              <Img src={a.src} alt={a.alt} width={a.size === 'big' ? 1200 : 800} />
+            </button>
+          ))}
+        </div>
+        <button type="button" class="seta prev" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+        <button type="button" class="seta next" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+        <div class="slider-dots">
+          {mosaicos.servicos.map((_, i) => <button type="button" aria-label={`Ir para a foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARALLAX -->
+  <section
+    class="parallax"
+    role="img"
+    aria-label="Cerimônia preparada na varanda da Maison Joá, com tapete vermelho e arranjos de flores"
+    style={`background-image:url('${parallax.src}')`}
+  ></section>
+
+  <!-- GALERIA -->
+  <section id="galeria">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Galeria</span>
+        <h2>Imagine tudo isso fazendo parte da sua história</h2>
+        <p>Cada detalhe ajuda a contar uma história que merece ser lembrada</p>
+      </div>
+      <div class="ambientes-slider">
+        <div class="mosaico-ambientes">
+          {mosaicos.galeria.map((a, i) => (
+            <button type="button" class={a.size || undefined} data-gallery="galeria" data-index={i} data-full={a.full} aria-label={`Ampliar foto: ${a.alt}`}>
+              <Img src={a.src} alt={a.alt} width={a.size === 'big' ? 1200 : 800} />
+            </button>
+          ))}
+        </div>
+        <button type="button" class="seta prev" aria-label="Foto anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+        <button type="button" class="seta next" aria-label="Próxima foto"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+        <div class="slider-dots">
+          {mosaicos.galeria.map((_, i) => <button type="button" aria-label={`Ir para a foto ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>)}
+        </div>
+      </div>
+      <div class="secao-cta"><a class="btn btn-solid" href="#contato">Agendar uma visita</a></div>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section class="contato" id="contato">
+    <div class="bg">
+      <Img src="maison-joa-casamentos/contato-1.jpg" alt="" width={1920} quality={80} />
+    </div>
+    <div class="container">
+      <div class="intro">
+        <span class="eyebrow">Orçamento</span>
+        <h2>Vamos planejar juntos<br> esse sonho?</h2>
+        <p>Compartilhe seus planos com a gente e receba uma proposta para seu casamento</p>
+      </div>
+
+      <LeadForm
+        formId="lead-form"
+        prefix="pcc"
+        class="form-panel sn-lf"
+        project={config.project_slug}
+        submitUrl={config.forms['lead-form'].webhooks[0]}
+        redirectUrl={config.forms['lead-form'].redirect_on_success}
+        submitText="Quero conhecer a Maison Joá"
+        honeypot
+        fields={leadFields}
+      />
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="f-logo"><Img src="maison-joa-corporativo/marca/logo-maison-joa-creme.png" alt="Maison Joá" width={400} /></div>
+    <p>Copyright © 2026 Maison Joá - Todos os direitos reservados</p>
+    <div class="by">Desenvolvido por <a href="https://dmove.com.br" target="_blank" rel="noopener noreferrer"><Img src="https://media.dmove.com.br/clients/dmove/photos/logo-dmove.webp" alt="Dmove" /></a></div>
+  </div>
+</footer>
+
+<WhatsAppWidget
+  tipoEventoFixo="Casamento"
+  pageSource="Landing page/casamentos"
+/>
+
+<!-- Lightbox das galerias -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Galeria de fotos">
+  <button type="button" class="close" aria-label="Fechar">✕</button>
+  <button type="button" class="nav prev" aria-label="Foto anterior">‹</button>
+  <img src="" alt="" />
+  <button type="button" class="nav next" aria-label="Próxima foto">›</button>
+  <p class="counter" aria-live="polite"></p>
+</div>
+
+</Base>
+<script>
+  import '../scripts/maison-joa-corporativo.js';
+</script>
+
+<style is:global>
+  /* ajustes exclusivos da LP de casamentos (o restante vem do CSS da corporativa) */
+  .casamentos section.hero { padding-bottom: 70px; }
+  .casamentos #sobre .col-text p + p { margin-top: 14px; }
+  .casamentos #sobre .col-media img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
+  .casamentos #cerimonia .section-head,
+  .casamentos #galeria .section-head { max-width: 800px; }
+
+  /* depoimento: faixa bronze */
+  .casamentos #depoimento {
+    --cor-texto: var(--creme);
+    --cor-dourado: #F1E3CC;
+    background: var(--bronze);
+    text-align: center;
+  }
+  .casamentos .depoimento { max-width: 820px; margin: 0 auto; }
+  .casamentos .depoimento p { font-family: var(--fonte-titulo); font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-weight: 500; line-height: 1.4; }
+  .casamentos .depoimento figcaption { margin: 28px 0 0; }
+
+  .casamentos .servicos-lista {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 32px;
+    max-width: 860px;
+    margin: 0 auto 48px;
+  }
+  .casamentos .servicos-lista li { display: flex; align-items: center; gap: 12px; }
+  .casamentos .servicos-lista svg { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--cor-dourado); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  @media (max-width: 900px) {
+    .casamentos section.hero { padding-bottom: 48px; }
+    .casamentos .servicos-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 16px; }
+  }
+</style>
